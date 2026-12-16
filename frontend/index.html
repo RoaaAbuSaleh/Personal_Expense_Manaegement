@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MoneyWise | Personal Expense & Monthly Budget</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" >MoneyWise</a>
+    <nav id="mainNav" class="nav hidden">
+      <span id="whoami" class="muted" style="margin:0 8px"></span>
+      <button class="user-nav" onclick="showPage('transactions')">Transactions</button>
+      <button class="user-nav" onclick="showPage('add')">Add Transaction</button>
+      <button class="user-nav" onclick="showPage('edit')">Edit / Delete</button>
+      <button class="user-nav" onclick="showPage('budget')">Budget & Report</button>
+      <button id="adminNav" onclick="showPage('admin')" class="hidden">Admin Panel</button>
+      <button class="logout" onclick="logout()">Log out</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="login" class="page login-layout">
+      <div class="login-card">
+        <p class="eyebrow">PERSONAL FINANCE</p>
+        <h1>Welcome back</h1>
+        <p class="muted">Sign in to your account</p>
+        <form id="loginForm">
+          <label>Username</label>
+          <input id="username" placeholder="Enter your username" required />
+          <label>Password</label>
+          <input id="password" type="password" placeholder="Enter your password" required />
+          <button class="primary full" type="submit">Login</button>
+          <p id="loginError" class="error"></p>
+          
+        </form>
+        <p class="hint">Accounts are created by an Admin. Data is stored in the SQLite database through the backend.</p>
+        <p class="hint">Demo: <b>sara123 / 1234</b> (User) or <b>rayan_admin / 1234</b> (Admin)</p>
+      </div>
+      <aside class="welcome-panel">
+        <h2>MoneyWise</h2>
+        <p>Your money.<br />Your choices.</p>
+        <div class="overview"><span>YOUR FINANCES, IN ONE PLACE</span><strong>Track. Budget. Save.</strong><div class="overview-row"><span>Income &amp; expenses</span><span>Monthly budget</span></div></div>
+      </aside>
+    </section>
+
+
+    <section id="transactions" class="page hidden">
+      <div class="page-heading"><div><p class="eyebrow">YOUR ACTIVITY</p><h1>Transactions</h1><p class="muted">View and manage your income and expenses.</p></div>
+        <button class="primary" onclick="showPage('add')">+ Add transaction</button></div>
+      <div class="panel">
+        <h3>Filters</h3><p id="txError" class="error"></p>
+        <div class="filters">
+          <div><label>Month</label><select id="filterMonth"><option value="">All months</option></select></div>
+          <div><label>Category</label><select id="filterCategory"><option value="">All categories</option></select></div>
+          <div><label>Type</label><select id="filterType"><option value="">All types</option><option>Income</option><option>Expense</option></select></div>
+          <button class="primary search-btn" onclick="renderTransactions()">Search</button>
+          <button class="secondary" onclick="clearFilters()">Clear</button>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Category</th><th>Amount</th><th>Note</th></tr></thead><tbody id="transactionRows"></tbody></table></div>
+        <div class="totals">
+          <div class="total-card income-card"><span>Total Income</span><strong id="totalIncome">$0.00</strong></div>
+          <div class="total-card expense-card"><span>Total Expenses</span><strong id="totalExpenses">$0.00</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="add" class="page hidden narrow">
+      <p class="eyebrow">RECORD YOUR MONEY</p><h1>Add Transaction</h1><p class="muted">Record a new income or expense.</p>
+      <form id="addForm" class="panel form-panel">
+        <label>Transaction Type</label>
+        <div class="segmented"><label><input type="radio" name="type" value="Income" checked /> Income</label><label><input type="radio" name="type" value="Expense" /> Expense</label></div>
+        <label for="amount">Amount</label><input id="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required />
+        <label for="category">Category</label><select id="category" required></select>
+        <label for="date">Date</label><input id="date" type="date" required />
+        <label for="note">Note</label><textarea id="note" rows="3" placeholder="Write a note..."></textarea>
+        <button class="primary" type="submit">Save Transaction</button>
+        <p id="addMessage" class="success"></p>
+      </form>
+    </section>
+
+    <section id="edit" class="page hidden">
+      <p class="eyebrow">MANAGE YOUR RECORDS</p><h1>Edit / Delete Transactions</h1><p class="muted">Update or remove an existing transaction.</p>
+      <div class="panel">
+        <div class="filters compact"><div><label>Category</label><select id="editCategory" onchange="renderEditRows()"><option value="">All categories</option></select></div><div><label>Month</label><select id="editMonth" onchange="renderEditRows()"><option value="">All months</option></select></div></div>
+        <p id="editMessage" class="success"></p><div id="editRows" class="edit-list"></div>
+      </div>
+    </section>
+
+    <section id="budget" class="page hidden">
+      <p class="eyebrow">PLAN AHEAD</p><h1>Budget & Report</h1><p class="muted">Track your budget and financial performance.</p>
+      <div class="panel budget-panel">
+        <div class="filters compact" style="margin-bottom:16px"><div><label for="budgetMonth">Month</label><input id="budgetMonth" type="month" onchange="renderBudget()"></div></div>
+        <div class="budget-top"><div><h3>Monthly Budget</h3><strong id="budgetCapLabel">$1,000.00</strong><p class="muted">Total monthly budget</p></div>
+          <div class="cap-form"><label for="budgetCap">Set monthly cap</label><input id="budgetCap" type="number" min="0.01" step="0.01" placeholder="0.00" /><button class="primary" onclick="saveCap()">Save Cap</button></div></div>
+        <div class="progress-info"><span id="usedLabel">Used 0%</span><span id="remainingLabel">Remaining $0.00</span></div><div class="progress"><div id="progressBar"></div></div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat"><span>Income</span><strong id="budgetIncome">$0.00</strong></div>
+        <div class="stat"><span>Expenses</span><strong id="budgetExpenses">$0.00</strong></div>
+        <div class="stat"><span>Saving</span><strong id="budgetSaving">$0.00</strong></div>
+      </div>
+      <div class="panel"><h3>Monthly Report</h3><p class="muted">Income vs Expenses</p><div id="monthlyChart" class="chart"></div></div>
+      <p id="budgetMessage" class="error"></p>
+      <div id="budgetStatus" class="status">You are within your monthly budget!</div>
+    </section>
+
+    <section id="admin" class="page hidden">
+      <p class="eyebrow">SYSTEM MANAGEMENT</p><h1>Admin Panel</h1><p class="muted">Manage users and transaction categories.</p>
+      <p id="adminMessage" class="success"></p>
+      <div class="panel"><div class="section-head"><h3>User Management</h3><button class="primary" onclick="addUser()">+ Add User</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Action</th></tr></thead><tbody id="userRows"></tbody></table></div>
+      </div>
+      <div class="panel"><div class="section-head"><h3>Category Management</h3><button class="primary" onclick="addCategory()">+ Add Category</button></div><div id="categoryRows" class="category-list"></div></div>
+    </section>
+  </main>
+  <footer>MoneyWise · Personal Expense & Monthly Budget Management System</footer>
+  <script src="script.js"></script>
+</body>
+</html>
