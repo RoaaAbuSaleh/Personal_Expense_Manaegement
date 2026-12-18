@@ -2,7 +2,7 @@
 Personal Expenses & Monthly Budget Management System 
 Software Engineering 901341 - Stage 3 MVP
 
-What it dose: 
+What it does: 
   Small web app that helps you keep track of your money. you add your income and expenses, set a   budget for the month , and see how much you spent and saved. If you go over your budget , the bar turns red.
 
 There are two types of accounts:
@@ -26,7 +26,7 @@ The database is created the first time you run the app. If you want to start ove
 Test accounts:
 All of them use the password "1234".
 
-Uusername:            Role:
+Username:            Role:
 _____________________________________
 sara123              User
 _____________________________________
